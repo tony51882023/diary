@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生活日记本</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="日记本">
+<meta name="claude:search" content="记录日常生活的日记本。可以写文字、添加图片和视频、选心情，按月翻看、搜索、修改，并导出备份。版式像纸质手账，左侧是大号日期。">
+<style>
+:root{--bg:#e9efee;--card:#fbfdfc;--ink:#1d2b36;--soft:#5d6f78;--line:#c9d6d5;--blue:#245a78;--on:#fff;--mark:#f3d35b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#132028;--card:#1b2c35;--ink:#e4eeec;--soft:#9bb0b5;--line:#31474f;--blue:#8cc6e0;--on:#10202a;--mark:#d9b93f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#132028;--card:#1b2c35;--ink:#e4eeec;--soft:#9bb0b5;--line:#31474f;--blue:#8cc6e0;--on:#10202a;--mark:#d9b93f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:680px;margin:auto;padding:24px 16px 60px}
+h1,h2,.num{font-family:"Noto Serif SC","Songti SC",serif}
+h1{margin:0 0 16px;font-size:28px}
+h2{font-size:18px;margin:32px 0 4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+textarea{width:100%;min-height:128px;border:0;resize:vertical;font:inherit;color:var(--ink);line-height:32px;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-attachment:local}
+input,button,.btn{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:4px;padding:6px 12px}
+button,.btn{cursor:pointer}
+.primary{background:var(--blue);border-color:var(--blue);color:var(--on);margin-left:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.mood{font-size:20px;padding:2px 8px}
+.mood[aria-pressed=true]{background:var(--mark);border-color:var(--mark)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}
+.media figure{margin:0;position:relative}
+.media img,.media video{width:100%;height:140px;object-fit:cover;border-radius:4px;display:block;background:#000}
+.media img{cursor:zoom-in}
+.media figure button{position:absolute;top:4px;right:4px;background:#000b;color:#fff;border:0;padding:0 9px}
+article{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.num{font-size:34px;line-height:1.1;color:var(--blue);text-align:center}
+.num small{display:block;font:12px/1.8 system-ui,sans-serif;color:var(--soft)}
+.text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{color:var(--soft);font-size:13px}
+.meta button{border:0;color:var(--soft);padding:2px 6px;font-size:13px}
+#search{width:100%;margin-top:24px}
+#msg{min-height:1.8em;color:var(--blue);font-size:14px}
+dialog{border:0;padding:0;background:transparent;max-width:96vw}
+dialog img{max-width:96vw;max-height:88vh;display:block}
+dialog::backdrop{background:#000d}
+[hidden]{display:none!important}
+.cover{position:relative;background:#1f4e5f;color:#fff;border-left:12px solid #143945;border-radius:6px 18px 18px 6px;padding:20px 22px;margin-bottom:14px}
+.cover::after{content:'';position:absolute;top:0;right:26px;width:24px;height:62px;background:#f3d35b;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.cover h1{font-size:17px;margin:0}
+.big{font:700 46px/1.3 'Noto Serif SC','Songti SC',serif}
+.stats{display:flex;gap:28px;font-size:13px}.stats b{display:block;font-size:24px}
+.box{border-radius:14px}
+nav{display:flex;gap:6px;margin:22px 0 0}nav button{flex:1;border-radius:20px}
+nav button[aria-pressed=true]{background:var(--blue);color:var(--on)}
+#search{margin-top:10px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.media figure:only-child{grid-column:1/-1}
+.media figure:only-child img,.media figure:only-child video{height:280px}
+.tag{border:0;padding:0 2px;color:var(--blue);font-size:inherit}
+#memory{margin-top:14px;border-left:6px solid var(--mark)}
+.seven{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.day{aspect-ratio:1;padding:0;line-height:1.3;background-size:cover;background-position:center}
+.day.has{border:2px solid var(--blue);font-weight:700}
+.day.pic{color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
+#review{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--blue);font-weight:600}
+#review label{display:block;margin-top:8px;font-size:14px;color:var(--soft)}
+#review textarea{min-height:0;border:1px solid var(--line);border-radius:6px;background:none;line-height:1.7;padding:6px 10px}
+.todo{display:flex;gap:8px;align-items:center;margin-top:6px}.todo input:not([type=checkbox]){flex:1;min-width:0}
+.rv{font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}.rv>div{margin-top:8px}.rv b{color:var(--blue)}
+#weathers,#moods{flex-wrap:nowrap;gap:4px}
+#weathers .mood,#moods .mood{flex:1;min-width:0;max-width:44px;padding:2px 0;font-size:18px}
+#weathers span,#moods span{flex:none}
+</style>
+</head>
+<body>
+<main>
+<header class="cover"><h1>生活日记本</h1><div class="big" id="now"></div><div class="stats" id="stats"></div></header>
+<div class="row" style="margin:0 0 10px"><span id="ask"></span><button id="next">换一个问题</button></div>
+<section class="box" aria-label="写日记">
+<textarea id="text" placeholder="今天发生了什么？" aria-label="日记内容"></textarea>
+<div class="row" id="weathers" aria-label="天气"></div>
+<div class="row" id="moods" aria-label="心情"></div>
+<details id="review"><summary>每日复盘（选填）</summary>
+<label>最重要的三件事（完成了就打勾）</label>
+<div class="todo"><input type="checkbox" id="c1" aria-label="第一件完成"><input id="t1" aria-label="第一件事"></div>
+<div class="todo"><input type="checkbox" id="c2" aria-label="第二件完成"><input id="t2" aria-label="第二件事"></div>
+<div class="todo"><input type="checkbox" id="c3" aria-label="第三件完成"><input id="t3" aria-label="第三件事"></div>
+<label>今日亮点<textarea id="high" rows="2"></textarea></label>
+<label>今日所得<textarea id="gain" rows="2"></textarea></label>
+<label>今日所失<textarea id="loss" rows="2"></textarea></label>
+<label>今日感悟<textarea id="think" rows="2"></textarea></label>
+</details>
+<div class="media" id="preview"></div>
+<div class="row">
+<input type="date" id="date" aria-label="日期">
+<label class="btn">添加图片或视频<input type="file" id="files" accept="image/*,video/*" multiple hidden></label>
+<button id="cancel" hidden>取消修改</button>
+<button class="primary" id="save">保存日记</button>
+</div>
+</section>
+<div id="msg" role="status"></div>
+<div class="box" id="memory" hidden></div>
+<nav id="tabs"></nav>
+<input id="search" type="search" placeholder="搜索文字、日期或 #标签" aria-label="搜索日记">
+<div id="list"></div><div id="cal" hidden></div><div id="wall" class="media" hidden></div>
+<div class="row" style="margin-top:32px">
+<button id="export">导出备份</button>
+<label class="btn">导入备份<input type="file" id="import" accept=".json" hidden></label>
+</div>
+<p class="meta">日记和照片只保存在这台设备的这个浏览器里。清除浏览器数据会丢失，请定期导出备份。</p>
+</main>
+<dialog id="zoom"><img alt="大图"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const MOODS=['😊','😌','🥰','😐','😢','😠','🥳','😴'];
+const WEATHERS=['☀️','⛅','☁️','🌧️','⛈️','❄️','🌫️'];
+const FIELDS=[['high','今日亮点'],['gain','今日所得'],['loss','今日所失'],['think','今日感悟']];
+const KEYS=['t1','t2','t3',...FIELDS.map(f=>f[0])];
+let weather='';
+function fill(r={}){
+  for(const k of KEYS)$(k).value=r[k]||'';
+  for(const i of [1,2,3])$('c'+i).checked=!!r['c'+i];
+  $('review').open=KEYS.some(k=>r[k]);
+}
+function clean(r={}){
+  const o={};
+  for(const k of KEYS){const v=String(r[k]||'').trim();if(v)o[k]=v}
+  for(const i of [1,2,3])if(o['t'+i]&&r['c'+i])o['c'+i]=true;
+  return o;
+}
+function reviewView(e){
+  const r=e.review||{},box=el('div',{className:'rv'}),top=[1,2,3].filter(i=>r['t'+i]);
+  if(top.length)box.append(el('div',{},el('b',{textContent:'三件要事'}),...top.map(i=>el('div',{textContent:(r['c'+i]?'✅ ':'⬜ ')+r['t'+i]}))));
+  for(const [k,label] of FIELDS)if(r[k])box.append(el('div',{},el('b',{textContent:label}),el('div',{textContent:r[k]})));
+  return box;
+}
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const say=t=>$('msg').textContent=t;
+let db=null,entries=[],draft=[],mood='',editing=null,urls=[],draftUrls=[];
+
+const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('life-diary',1);r.onupgradeneeded=()=>r.result.createObjectStore('e',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('e',mode),r=fn(t.objectStore('e'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
+
+function show(src,f,list){
+  const u=URL.createObjectURL(f.blob);list.push(u);
+  if(f.blob.type.startsWith('video'))return el('video',{src:u,controls:true,preload:'metadata',playsInline:true});
+  return el('img',{src:u,alt:f.name,onclick:()=>{$('zoom').firstElementChild.src=u;$('zoom').showModal()}});
+}
+$('zoom').onclick=()=>$('zoom').close();
+
+function drawMoods(){
+  const picks=(label,list,cur,set)=>[el('span',{className:'meta',textContent:label}),...list.map(m=>{const b=el('button',{className:'mood',textContent:m,onclick:()=>{set(cur===m?'':m);drawMoods()}});b.setAttribute('aria-pressed',cur===m);return b})];
+  $('weathers').replaceChildren(...picks('天气',WEATHERS,weather,v=>weather=v));
+  $('moods').replaceChildren(...picks('心情',MOODS,mood,v=>mood=v));
+}
+function drawDraft(){
+  draftUrls.forEach(URL.revokeObjectURL);draftUrls=[];
+  $('preview').replaceChildren(...draft.map((f,i)=>el('figure',{},show(0,f,draftUrls),el('button',{textContent:'×',ariaLabel:'移除',onclick:()=>{draft.splice(i,1);drawDraft()}}))));
+}
+function reset(){
+  editing=null;draft=[];mood='';weather='';fill();$('text').value='';$('date').value=today();
+  $('cancel').hidden=true;$('save').textContent='保存日记';drawMoods();drawDraft();
+}
+function renderList(){
+  urls.forEach(URL.revokeObjectURL);urls=[];
+  const q=$('search').value.trim().toLowerCase();
+  const found=entries.filter(e=>(e.date+' '+e.text+' '+Object.values(e.review||{}).join(' ')).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  let month='';const out=[];
+  for(const e of found){
+    const [y,m,d]=e.date.split('-');
+    if(e.date.slice(0,7)!==month){month=e.date.slice(0,7);out.push(el('h2',{textContent:`${y}年${+m}月`}))}
+    const del=el('button',{textContent:'删除'});
+    del.onclick=async()=>{
+      if(del.textContent==='删除'){del.textContent='再点一次确认删除';setTimeout(()=>del.textContent='删除',3000);return}
+      try{if(db)await tx('readwrite',s=>s.delete(e.id));entries=entries.filter(x=>x!==e);if(editing===e)reset();render();say('已删除')}catch{say('删除失败，请重试')}
+    };
+    const edit=el('button',{textContent:'修改',onclick:()=>{
+      editing=e;draft=[...e.files];mood=e.mood;weather=e.weather||'';fill(e.review);$('text').value=e.text;$('date').value=e.date;
+      $('cancel').hidden=false;$('save').textContent='保存修改';drawMoods();drawDraft();scrollTo({top:0});
+    }});
+    const week='周'+'日一二三四五六'[new Date(e.date+'T12:00').getDay()];
+    out.push(el('article',{},
+      el('div',{className:'num'},+d+'',el('small',{textContent:week})),
+      el('div',{},el('p',{className:'text',textContent:e.text}),reviewView(e),
+        el('div',{className:'media'},...e.files.map(f=>el('figure',{},show(0,f,urls)))),
+        el('div',{className:'meta'},(e.weather||'')+' '+e.mood+' ',edit,del))));
+  }
+  if(!out.length)out.push(el('p',{className:'meta',textContent:q?'没有找到相关日记，换个词试试。':'还没有日记。在上面写下今天的第一件小事吧。'}));
+  $('list').replaceChildren(...out);
+}
+
+$('files').onchange=e=>{draft.push(...[...e.target.files].map(f=>({name:f.name,blob:f})));e.target.value='';drawDraft()};
+$('save').onclick=async()=>{
+  const text=$('text').value.trim();
+  const review=clean({...Object.fromEntries(KEYS.map(k=>[k,$(k).value])),c1:$('c1').checked,c2:$('c2').checked,c3:$('c3').checked});
+  if(!text&&!draft.length&&!Object.keys(review).length)return say('先写点内容，或添加一张图片、一段视频。');
+  const e={id:editing?editing.id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:$('date').value||today(),text,mood,weather,review,files:draft};
+  $('save').disabled=true;
+  try{
+    if(db)await tx('readwrite',s=>s.put(e));
+    entries=entries.filter(x=>x.id!==e.id).concat(e);reset();render();
+    say(db?'已保存':'已暂存，关闭页面后会丢失');
+  }catch{say('保存失败，可能是视频太大或存储空间不足。内容还在，可删减后再试。')}
+  $('save').disabled=false;
+};
+$('cancel').onclick=reset;
+$('search').oninput=render;
+
+const toData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+const toBlob=s=>{const [h,b]=s.split(','),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.slice(5).split(';')[0]})};
+
+$('export').onclick=async()=>{
+  if(!entries.length)return say('还没有可导出的日记。');
+  try{
+    say('正在打包备份…');
+    const parts=['['];
+    for(const [i,e] of entries.entries()){
+      const files=[];
+      for(const f of e.files)files.push({name:f.name,data:await toData(f.blob)});
+      parts.push((i?',':'')+JSON.stringify({...e,files}));
+    }
+    parts.push(']');
+    const data=new Blob(parts,{type:'application/json'}),filename=`日记备份-${today()}.json`;
+    if(window.claude?.use){
+      const dl=await window.claude.use('downloads');
+      if(!dl)return say('当前环境无法下载文件。');
+      await dl.save({filename,data});
+    }else{
+      const u=URL.createObjectURL(data);el('a',{href:u,download:filename}).click();setTimeout(()=>URL.revokeObjectURL(u),1e4);
+    }
+    say('备份文件已生成');
+  }catch{say('导出未完成。如果视频很多，备份可能过大。')}
+};
+$('import').onchange=async ev=>{
+  const file=ev.target.files[0];ev.target.value='';if(!file)return;
+  try{
+    const list=JSON.parse(await file.text()).map(e=>{
+      if(!/^\d{4}-\d\d-\d\d$/.test(e.date)||!e.id)throw 0;
+      return {id:String(e.id),date:e.date,text:String(e.text),mood:MOODS.includes(e.mood)?e.mood:'',weather:WEATHERS.includes(e.weather)?e.weather:'',review:clean(e.review),files:e.files.map(f=>({name:String(f.name),blob:toBlob(f.data)}))};
+    });
+    for(const e of list){if(db)await tx('readwrite',s=>s.put(e));entries=entries.filter(x=>x.id!==e.id).concat(e)}
+    render();say(`已导入 ${list.length} 篇日记`);
+  }catch{say('导入失败，请选择本日记本导出的备份文件。')}
+};
+
+let view='list',month=today().slice(0,7),vurls=[];
+const shift=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const go=(v,q)=>{view=v;if(q!==undefined)$('search').value=q;render()};
+function render(){
+  vurls.forEach(URL.revokeObjectURL);vurls=[];
+  renderList();
+  for(const p of $('list').querySelectorAll('.text'))
+    p.replaceChildren(...p.textContent.split(/(#[^\s#]+)/).map((s,i)=>i%2?el('button',{className:'tag',textContent:s,onclick:()=>go('list',s)}):s));
+  const days=new Set(entries.map(e=>e.date)),now=today();
+  let d=days.has(now)?now:shift(now,-1),streak=0;
+  while(days.has(d)){streak++;d=shift(d,-1)}
+  $('stats').replaceChildren(...[[entries.length,'篇日记'],[streak,'天连续记录'],[entries.reduce((n,e)=>n+e.files.length,0),'张照片和视频']].map(([n,t])=>el('div',{},el('b',{textContent:n}),t)));
+  const old=entries.filter(e=>e.date<now&&e.date.slice(5)===now.slice(5));
+  $('memory').hidden=!entries.length;
+  $('memory').replaceChildren(
+    ...old.map(e=>el('button',{className:'tag',textContent:`那年今日 ${e.date}：${e.text.slice(0,30)||'看看照片'}`,onclick:()=>go('list',e.date)})),
+    el('button',{textContent:'随机翻一篇回忆',onclick:()=>go('list',entries[Math.random()*entries.length|0].date)}));
+  $('tabs').replaceChildren(...[['list','时间轴'],['cal','日历'],['wall','相册']].map(([v,t])=>{const b=el('button',{textContent:t,onclick:()=>go(v,'')});b.setAttribute('aria-pressed',view===v);return b}));
+  for(const v of ['list','cal','wall'])$(v).hidden=view!==v;
+  $('search').hidden=view!=='list';
+  if(view==='cal')drawCal();
+  if(view==='wall'){
+    const all=[...entries].sort((a,b)=>b.date.localeCompare(a.date)).flatMap(e=>e.files);
+    $('wall').replaceChildren(...all.length?all.map(f=>el('figure',{},show(0,f,vurls))):[el('p',{className:'meta',textContent:'添加照片或视频后，会集中显示在这里。'})]);
+  }
+}
+function drawCal(){
+  const [y,m]=month.split('-').map(Number);
+  const move=n=>{month=new Date(Date.UTC(y,m-1+n)).toISOString().slice(0,7);render()};
+  const cells=[...'一二三四五六日'].map(w=>el('span',{textContent:w}));
+  for(let i=(new Date(y,m-1,1).getDay()+6)%7;i>0;i--)cells.push(el('span'));
+  for(let n=1;n<=new Date(y,m,0).getDate();n++){
+    const date=`${month}-${String(n).padStart(2,'0')}`,hit=entries.filter(e=>e.date===date);
+    const b=el('button',{className:'day'+(hit.length?' has':''),textContent:n+(hit.find(e=>e.mood)?.mood||''),onclick:()=>{
+      if(hit.length)return go('list',date);
+      $('date').value=date;$('text').focus();scrollTo({top:0})}});
+    const pic=hit.flatMap(e=>e.files).find(f=>f.blob.type.startsWith('image'));
+    if(pic){const u=URL.createObjectURL(pic.blob);vurls.push(u);b.style.backgroundImage=`url(${u})`;b.classList.add('pic')}
+    cells.push(b);
+  }
+  $('cal').replaceChildren(el('div',{className:'row'},el('button',{textContent:'上个月',onclick:()=>move(-1)}),el('h2',{textContent:`${y}年${m}月`,style:'margin:0 auto'}),el('button',{textContent:'下个月',onclick:()=>move(1)})),el('div',{className:'seven',style:'margin-top:10px'},...cells));
+}
+const ASKS=['今天最开心的一件小事是什么？','今天吃到了什么好吃的？','今天谁让你心里一暖？','今天学到了什么？','有什么想对明天的自己说？','今天看到的哪个画面值得拍下来？'];
+let ask=new Date().getDate()%ASKS.length;
+const drawAsk=()=>$('ask').textContent=ASKS[ask];
+$('next').onclick=()=>{ask=(ask+1)%ASKS.length;drawAsk()};
+drawAsk();
+$('now').textContent=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric'});
+$('search').oninput=render;
+
+(async()=>{
+  reset();
+  $('save').disabled=true;
+  try{db=await open();entries=await tx('readonly',s=>s.getAll());navigator.storage?.persist?.()}
+  catch{db=null;say('这个浏览器无法保存数据（可能是无痕模式），请换用普通模式。')}
+  $('save').disabled=false;render();
+})();
+</script>
+</body>
+</html>
